@@ -1,0 +1,25 @@
+{
+  "threshold": {
+    "confidence": 0.45,
+    "margin": 0.0,
+    "mixed_max": 0.85,
+    "ood_max": 0.2,
+    "segment_max": 0.75,
+    "cov_clean": 0.9840255591054313,
+    "acc_clean": 0.987012987012987,
+    "correct_clean": 0.9712460063897763,
+    "cov_stress": 0.9648562300319489,
+    "acc_stress": 0.9906181015452539,
+    "correct_stress": 0.95580404685836,
+    "min_mixed_reject": 0.9609756097560975,
+    "min_ood_reject": 0.9560975609756097,
+    "utility": 1.6696942777734487
+  },
+  "strict_validation_targets_met": true,
+  "counts": {
+    "train_known_augmented": 18119,
+    "validation_known": 1878,
+    "validation_mixed": 820,
+    "validation_ood": 205
+  }
+}

@@ -11,3 +11,5 @@ route-v2-portable/metadata.json
 route-v2-portable/weights.npz
 route-v3-portable/metadata.json
 route-v3-portable/weights.npz
+route-v4-portable/metadata.json
+route-v4-portable/weights.npz

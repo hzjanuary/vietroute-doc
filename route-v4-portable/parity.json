@@ -1,0 +1,12 @@
+{
+  "schema": "vietroute-lexical-segment-v1",
+  "parity_cases": 254,
+  "decision_parity": 1.0,
+  "max_probability_abs_error": 2.886579864025407e-15,
+  "metadata_bytes": 3980610,
+  "weights_bytes": 4645500,
+  "files": {
+    "metadata.json": "f81ccda59129c48c87a0ca69ac9cc736ce4ccda42115f93b861de3b6e7330a32",
+    "weights.npz": "2144b71215910e83708c9d4b42c4dc7d48be8c12adf1b9850a3bd1cfc26349c1"
+  }
+}
