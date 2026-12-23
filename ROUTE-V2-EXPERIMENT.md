@@ -63,7 +63,7 @@ The frozen selected lexical heads were reproduced and exported to route-v2-porta
 python portable_route_v2.py route-v2-portable 'Văn bản tiếng Việt cần phân loại'
 ```
 
-To regenerate the artifact in a clean directory where route-v2-portable does not yet exist:
+To regenerate the artifact in a clean directory where route-v2-portable does not contain existing metadata or weights:
 
 ```sh
 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 python export_route_v2.py

@@ -23,7 +23,9 @@ def main():
     gate_y=["known"]*len(train)+["unknown"]*(len(ut)+len(old_u))
     km=model(False);gm=model(False);km.fit([x for _,x in train],[y for y,_ in train]);gm.fit(gate_x,gate_y)
     # Freeze already selected architecture and thresholds.
-    dest=HERE/"route-v2-portable";dest.mkdir(exist_ok=False)
+    dest=HERE/"route-v2-portable";dest.mkdir(exist_ok=True)
+    if (dest/"metadata.json").exists() or (dest/"weights.npz").exists():
+        raise FileExistsError("Refusing to overwrite an existing model export.")
     meta={"schema":"vietroute-lexical-dual-v1","threshold":{k:threshold[k] for k in ("confidence","margin","unknown_max")},"heads":{}}
     arrays={}
     for name,clf in [("known",km),("gate",gm)]:

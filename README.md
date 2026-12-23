@@ -86,3 +86,7 @@ A new, source-separated [V2 research report](ROUTE-V2-EXPERIMENT.md) documents a
 | Unrelated unknown rejection | 30.37% | 28.15% |
 
 The CPU model is still research-only: clean abstention coverage and unrelated OOD rejection are insufficient for autonomous use. A portable, non-pickle artifact is reproducible using the export script, with exact decision parity on 224 examples. See the report and aggregate evidence for its limitations and next research steps.
+
+## V3: matched exam/form contrasts and separate rejection gates
+
+[V3 report](ROUTE-V3-EXPERIMENT.md) describes a further CPU-trained iteration. On a **fresh** synthetic lockbox of 1,959 known, 300 mixed and 287 unrelated OOD pages, V2 and V3 were evaluated on identical examples. Clean accepted-and-correct / all improved 70.70% → 94.95%; stressed correct / all improved 77.34% → 89.48%. Unrelated OOD rejection increased 22.30% → 100%, but mixed rejection fell 90.33% → 74.67%. These are synthetic research results, not real-world validation. Exam-to-form stress errors fell 165 → 0; answer-key classification regressed. The three-head model is portable JSON/NPZ, with all 274 parity decisions matching the fitted estimator. Do not use for autonomous routing or grading.
