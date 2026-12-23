@@ -52,3 +52,13 @@ See [BLIND-EVALUATION.md](BLIND-EVALUATION.md) and blind-results.json for the ne
 ## Prepared supervised transformer experiment (not yet run)
 
 See [TRANSFORMER-EXPERIMENT.md](TRANSFORMER-EXPERIMENT.md) for the fixed DistilBERT multilingual LoRA Colab recipe, requirements, safety/time guards and reproducible smoke test. Official pinned base SHA and safetensors availability were verified. No GPU/model training was performed in this preparation.
+
+## Inference interface (prepared; requires trained weights)
+
+Use only a validated final adapter and its paired calibration file:
+
+```sh
+python predict.py --adapter outputs/adapter --threshold outputs/threshold.json --text-file page.txt
+```
+
+This loads the exact upstream revision with safetensors and checks the LoRA and classification head keys. Low confidence, low margin, or an unknown winner yields `review_required`. CPU threshold-unit tests pass; the actual transformer forward pass has not yet been executed. Do not use an untrained or incomplete adapter.

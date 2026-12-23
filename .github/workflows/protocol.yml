@@ -14,3 +14,4 @@ jobs:
       - run: sha256sum -c blind-freeze.sha256 && sha256sum -c transformer-freeze.sha256
       - run: python -m py_compile pilot.py improved.py blind_corpus.py blind_eval.py train_distilbert.py
       - run: python train_distilbert.py --data-smoke
+      - run: python -m unittest -v test_predict
