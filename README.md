@@ -71,3 +71,18 @@ The transformer underperforms the simpler baseline. **Not recommended for deploy
 ## Inference interface
 
 The calibrated interface is implemented in `predict.py`. Run with a validated adapter and paired calibration file. Low confidence, low margin or an unknown winner yields `review_required`. Four routing unit tests pass. The private adapter's separate fresh reload and finite seven-logit forward pass succeeded; its quality is not deployment-ready.
+
+## V2: function-based corpus and dual-head CPU classifier
+
+A new, source-separated [V2 research report](ROUTE-V2-EXPERIMENT.md) documents a major improvement on another synthetic lockbox (1,793 known, 250 mixed, and 135 unrelated unknown pages). This is a new benchmark, **not directly comparable with the earlier DistilBERT benchmark**. The prior lexical baseline and the V2 candidate were both measured on the same new set.
+
+| Metric | Earlier lexical | V2 |
+|---|---:|---:|
+| Clean forced macro-F1 | 70.64% | 95.47% |
+| Stressed forced macro-F1 | 70.44% | 95.40% |
+| Clean accepted coverage | 96.77% | 56.61% |
+| Clean accepted accuracy | 76.37% | 99.01% |
+| Mixed rejection | 1.60% | 95.20% |
+| Unrelated unknown rejection | 30.37% | 28.15% |
+
+The CPU model is still research-only: clean abstention coverage and unrelated OOD rejection are insufficient for autonomous use. A portable, non-pickle artifact is reproducible using the export script, with exact decision parity on 224 examples. See the report and aggregate evidence for its limitations and next research steps.

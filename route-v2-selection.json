@@ -1,0 +1,38 @@
+{
+  "winner": "lexical_dual",
+  "variants": {
+    "lexical_dual": {
+      "threshold": {
+        "confidence": 0.35,
+        "margin": 0.1,
+        "unknown_max": 0.55,
+        "coverage": 0.9740973312401884,
+        "accepted_accuracy": 1.0,
+        "mixed_rejection": 0.9272727272727272,
+        "other_rejection": 0.6403508771929824,
+        "utility": 1.569129229166823
+      },
+      "met_validation_constraints": true,
+      "train_and_validation_seconds": 11.80382564599995
+    },
+    "lexical_structural_dual": {
+      "threshold": {
+        "confidence": 0.7000000000000001,
+        "margin": 0.45,
+        "unknown_max": 0.95,
+        "coverage": 0.8979591836734694,
+        "accepted_accuracy": 0.9388111888111889,
+        "mixed_rejection": 0.9772727272727273,
+        "other_rejection": 0.9912280701754386,
+        "utility": 1.525907989253854
+      },
+      "met_validation_constraints": true,
+      "train_and_validation_seconds": 25.84299718200009
+    }
+  },
+  "train_known_n": 8321,
+  "training_new_known_n": 5621,
+  "train_gate_unknown_n": 1790,
+  "validation_known_n": 1274,
+  "validation_unknown_n": 334
+}

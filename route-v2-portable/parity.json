@@ -1,0 +1,12 @@
+{
+  "schema": "vietroute-lexical-dual-v1",
+  "parity_cases": 224,
+  "decision_parity": 1.0,
+  "max_probability_abs_error": 5.88418203051333e-15,
+  "metadata_bytes": 2461749,
+  "weights_bytes": 3546645,
+  "files": {
+    "metadata.json": "ed69e088a6dc03ef6812b3b532c0b83523da5ce879f989338ecbc57ce7efc887",
+    "weights.npz": "aef36abeaed58e5b15d6b14e1ae03e1e6b43db610dd9db52ecd2a7276db8666f"
+  }
+}

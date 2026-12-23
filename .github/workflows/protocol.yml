@@ -15,3 +15,5 @@ jobs:
       - run: python -m py_compile pilot.py improved.py blind_corpus.py blind_eval.py train_distilbert.py
       - run: python train_distilbert.py --data-smoke
       - run: python -m unittest -v test_predict
+      - run: sha256sum -c route-v2-freeze.sha256
+      - run: python -m py_compile route_v2_corpus.py route_v2_lockbox.py route_v2_eval.py export_route_v2.py portable_route_v2.py
