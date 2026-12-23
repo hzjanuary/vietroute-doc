@@ -1,6 +1,6 @@
 # Bounded Vietnamese document-router LoRA experiment
 
-**Status: prepared; not trained.** The CPU-only data/calibration smoke and Python compilation pass. The cloud computer has no PyTorch, Transformers, PEFT or safetensors installed, so no actual model load, forward pass, fine-tuning, or GPU test was performed. The official model metadata was independently retrieved from https://huggingface.co/api/models/distilbert/distilbert-base-multilingual-cased/revision/45c032ab32cc946ad88a166f7cb282f58c753c2e: exact SHA, Apache-2.0, and model.safetensors verified. The script repeats that verification at runtime and refuses any different revision or non-safetensors loading.
+**Status: completed once; negative holdout result.** See [measured run](results/distilbert-t4/report.md). The text below documents the original prepared protocol. The CPU-only data/calibration smoke and Python compilation pass. The cloud computer has no PyTorch, Transformers, PEFT or safetensors installed, so no actual model load, forward pass, fine-tuning, or GPU test was performed. The official model metadata was independently retrieved from https://huggingface.co/api/models/distilbert/distilbert-base-multilingual-cased/revision/45c032ab32cc946ad88a166f7cb282f58c753c2e: exact SHA, Apache-2.0, and model.safetensors verified. The script repeats that verification at runtime and refuses any different revision or non-safetensors loading.
 
 ## Colab GPU execution
 
@@ -52,4 +52,4 @@ Neither baseline is production-ready; report transformer result even if worse. T
 - threshold.json (validation threshold, frontier, target-feasibility flag)
 - metrics.json (only after whole fixed benchmark completes)
 
-No transformer weights, training score or publication exist yet.
+The first run has since completed; full measurement files are published under results/distilbert-t4/. The weak adapter remains private.

@@ -1,0 +1,11 @@
+{
+  "sha256": "9d8e5cfce82d912adb5f6153b9397a4138ef94f970d474ac999f93490d584a23",
+  "tensors": 28,
+  "fresh_reload": true,
+  "finite_logits_shape": [
+    1,
+    7
+  ],
+  "storage": "private",
+  "deployment_recommended": false
+}

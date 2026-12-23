@@ -1,0 +1,48 @@
+{
+  "base": "distilbert/distilbert-base-multilingual-cased",
+  "base_revision": "45c032ab32cc946ad88a166f7cb282f58c753c2e",
+  "license_base": "apache-2.0",
+  "labels": [
+    "exam",
+    "answer_key",
+    "lecture",
+    "form",
+    "table",
+    "prose",
+    "unknown"
+  ],
+  "seed": 62419,
+  "epochs": 2,
+  "batch": 16,
+  "max_length": 192,
+  "lr": 0.0002,
+  "steps_expected": 414,
+  "torch": "2.14.1+cu130",
+  "transformers": "4.57.3",
+  "peft": "0.18.0",
+  "training_counts": {
+    "form": 450,
+    "answer_key": 450,
+    "table": 450,
+    "lecture": 450,
+    "exam": 450,
+    "prose": 450,
+    "unknown": 600
+  },
+  "validation_counts": {
+    "table": 100,
+    "lecture": 100,
+    "form": 100,
+    "prose": 100,
+    "exam": 100,
+    "answer_key": 100,
+    "unknown": 180
+  },
+  "gpu": "Tesla T4",
+  "trainable_parameter_count": 743431,
+  "total_parameter_count": 136073486,
+  "complete": true,
+  "steps_completed": 414,
+  "elapsed_seconds": 19.617066328000192,
+  "adapter_safetensors_bytes": 2977580
+}

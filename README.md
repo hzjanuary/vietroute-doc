@@ -49,16 +49,25 @@ The follow-up compares four variants on validation only: lexical, lexical + stru
 
 See [BLIND-EVALUATION.md](BLIND-EVALUATION.md) and blind-results.json for the newly authored locked holdout. Unlike the exploratory follow-up above, its corpus was frozen before predictions and neither model nor thresholds were retuned. The improved open-set model substantially **underperformed** the initial lexical model on fresh known document families (macro-F1 0.608 versus 0.756), while rejecting mixed pages much better (100% versus 10%). The improved model's 28.83% clean coverage makes it unsuitable for production. These negative results are retained to avoid overstating the exploratory performance.
 
-## Prepared supervised transformer experiment (not yet run)
+## Supervised transformer experiment
 
-See [TRANSFORMER-EXPERIMENT.md](TRANSFORMER-EXPERIMENT.md) for the fixed DistilBERT multilingual LoRA Colab recipe, requirements, safety/time guards and reproducible smoke test. Official pinned base SHA and safetensors availability were verified. No GPU/model training was performed in this preparation.
+See [TRANSFORMER-EXPERIMENT.md](TRANSFORMER-EXPERIMENT.md) for the fixed DistilBERT multilingual LoRA Colab recipe, requirements, safety/time guards and reproducible smoke test. Official pinned base SHA and safetensors availability were verified. The training protocol has since been run; see the measured result below.
 
-## Inference interface (prepared; requires trained weights)
+## Measured transformer result (2026-12-23)
 
-Use only a validated final adapter and its paired calibration file:
+The [fixed LoRA run](results/distilbert-t4/report.md) completed all 414 steps on a Tesla T4 and was evaluated without retuning the disclosed benchmark. The 2,977,580-byte checkpoint was saved privately, downloaded again with a matching SHA-256 and passed a fresh PEFT reload and seven-logit forward pass.
 
-```sh
-python predict.py --adapter outputs/adapter --threshold outputs/threshold.json --text-file page.txt
-```
+| Metric | Initial lexical | Structural open-set | DistilBERT LoRA |
+|---|---:|---:|---:|
+| Clean forced macro-F1 | 0.75571 | 0.60844 | 0.60264 |
+| Stressed forced macro-F1 | 0.68903 | 0.58048 | 0.50260 |
+| Clean accepted coverage | 88.06% | 28.83% | 22.30% |
+| Clean accepted accuracy | 82.74% | 84.38% | 57.07% |
+| Unknown rejection | 19.32% | 54.55% | 57.95% |
+| Mixed rejection | 10% | 100% | 90.83% |
 
-This loads the exact upstream revision with safetensors and checks the LoRA and classification head keys. Low confidence, low margin, or an unknown winner yields `review_required`. CPU threshold-unit tests pass; the actual transformer forward pass has not yet been executed. Do not use an untrained or incomplete adapter.
+The transformer underperforms the simpler baseline. **Not recommended for deployment.** The trained adapter remains private rather than being promoted as a capable public model. The full measured metadata, calibration thresholds and metrics are open for reproduction.
+
+## Inference interface
+
+The calibrated interface is implemented in `predict.py`. Run with a validated adapter and paired calibration file. Low confidence, low margin or an unknown winner yields `review_required`. Four routing unit tests pass. The private adapter's separate fresh reload and finite seven-logit forward pass succeeded; its quality is not deployment-ready.
