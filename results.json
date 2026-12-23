@@ -1,0 +1,243 @@
+{
+  "data_source": "Original synthetic Vietnamese grammar only; held out topics and template families",
+  "sklearn": "1.8.0",
+  "counts": {
+    "train": 2700,
+    "validation": 600,
+    "test": 1080
+  },
+  "train_seconds": 0.8637638659999993,
+  "threshold_validation_only": 0.27154625922205583,
+  "clean_test": {
+    "n": 1080,
+    "macro_f1": 0.6662337662337662,
+    "coverage": 0.9537037037037037,
+    "accepted_accuracy": 0.7572815533980582,
+    "class_report": {
+      "answer_key": {
+        "precision": 0.7058823529411765,
+        "recall": 0.6666666666666666,
+        "f1-score": 0.6857142857142857,
+        "support": 180.0
+      },
+      "exam": {
+        "precision": 0.4864864864864865,
+        "recall": 1.0,
+        "f1-score": 0.6545454545454545,
+        "support": 180.0
+      },
+      "form": {
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1-score": 0.8,
+        "support": 180.0
+      },
+      "lecture": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 180.0
+      },
+      "prose": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 180.0
+      },
+      "table": {
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1-score": 0.8571428571428571,
+        "support": 180.0
+      },
+      "accuracy": 0.7222222222222222,
+      "macro avg": {
+        "precision": 0.6570614732379438,
+        "recall": 0.7222222222222222,
+        "f1-score": 0.6662337662337662,
+        "support": 1080.0
+      },
+      "weighted avg": {
+        "precision": 0.6570614732379438,
+        "recall": 0.7222222222222222,
+        "f1-score": 0.6662337662337663,
+        "support": 1080.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        180,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        60,
+        120,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        130,
+        50,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        120,
+        60,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        180,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        180
+      ]
+    ]
+  },
+  "stress_test": {
+    "n": 1080,
+    "macro_f1": 0.6726234166590471,
+    "coverage": 0.9388888888888889,
+    "accepted_accuracy": 0.7554240631163708,
+    "class_report": {
+      "answer_key": {
+        "precision": 0.6772486772486772,
+        "recall": 0.7111111111111111,
+        "f1-score": 0.6937669376693767,
+        "support": 180.0
+      },
+      "exam": {
+        "precision": 0.5294117647058824,
+        "recall": 1.0,
+        "f1-score": 0.6923076923076923,
+        "support": 180.0
+      },
+      "form": {
+        "precision": 1.0,
+        "recall": 0.5388888888888889,
+        "f1-score": 0.7003610108303249,
+        "support": 180.0
+      },
+      "lecture": {
+        "precision": 1.0,
+        "recall": 0.07777777777777778,
+        "f1-score": 0.14432989690721648,
+        "support": 180.0
+      },
+      "prose": {
+        "precision": 0.9045226130653267,
+        "recall": 1.0,
+        "f1-score": 0.9498680738786279,
+        "support": 180.0
+      },
+      "table": {
+        "precision": 0.7468879668049793,
+        "recall": 1.0,
+        "f1-score": 0.8551068883610451,
+        "support": 180.0
+      },
+      "accuracy": 0.7212962962962963,
+      "macro avg": {
+        "precision": 0.8096785036374775,
+        "recall": 0.7212962962962962,
+        "f1-score": 0.6726234166590471,
+        "support": 1080.0
+      },
+      "weighted avg": {
+        "precision": 0.8096785036374776,
+        "recall": 0.7212962962962963,
+        "f1-score": 0.6726234166590471,
+        "support": 1080.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        180,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        50,
+        128,
+        0,
+        0,
+        2,
+        0
+      ],
+      [
+        104,
+        43,
+        14,
+        0,
+        2,
+        17
+      ],
+      [
+        6,
+        18,
+        0,
+        97,
+        57,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        180,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        180
+      ]
+    ]
+  },
+  "mixed_test_n": 100,
+  "mixed_reject_rate": 0.03,
+  "other_reject_rate": 0.0,
+  "other_test_n": 7,
+  "warm_single_page_latency_ms": {
+    "p50": 0.7744230000525931,
+    "p95": 0.9584241500760982
+  },
+  "peak_rss_kib_linux": 203872,
+  "artifact_bytes": 745883,
+  "labels": [
+    "exam",
+    "answer_key",
+    "lecture",
+    "form",
+    "table",
+    "prose"
+  ]
+}

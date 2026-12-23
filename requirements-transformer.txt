@@ -1,0 +1,9 @@
+# Torch 2.5+ CUDA is provided by Colab GPU runtime; do not replace its CUDA build.
+transformers==4.57.3
+peft==0.18.0
+huggingface_hub>=0.34,<1.0
+safetensors>=0.5.3,<1.0
+accelerate>=1.9,<2.0
+scikit-learn==1.8.0
+numpy>=1.24,<3.0
+joblib>=1.4,<2.0
