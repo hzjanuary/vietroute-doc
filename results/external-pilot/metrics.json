@@ -1,0 +1,333 @@
+{
+  "schema": "vietroute-external-pilot-v1",
+  "manifest_sha256": "580c6a5fa6e1ca2bafc33c080c64bb41909390766871738a2601e7fd31f9330a",
+  "n": 54,
+  "exact_train_overlap": 0,
+  "exact_calibration_overlap": 0,
+  "empty_ocr_count": 0,
+  "models": {
+    "v3": {
+      "artifact_hashes": {
+        "metadata.json": "c6f6ff0040640f5bebf70e1e4ce6e5750317076eb84d231c655d5265f74b9602",
+        "weights.npz": "7a888a871f5b2c12476eab82a253edfa0beca740be2a9744bdae4fd2fd818136"
+      },
+      "thresholds": {
+        "confidence": 0.45,
+        "margin": 0.0,
+        "mixed_max": 0.85,
+        "ood_max": 0.25
+      },
+      "strata": {
+        "exam_question_crop": {
+          "n": 50,
+          "forced_correct": 38,
+          "accepted": 17,
+          "accepted_correct": 15,
+          "accepted_wrong": 2,
+          "review_required": 33,
+          "coverage": 0.34,
+          "accepted_accuracy": 0.8823529411764706,
+          "correct_of_all": 0.3,
+          "suggested_label_counts": {
+            "answer_key": 1,
+            "exam": 38,
+            "lecture": 7,
+            "prose": 2,
+            "table": 2
+          },
+          "failed_gate_counts": {
+            "confidence": 20,
+            "mixed": 20
+          }
+        },
+        "official_blank_form_page": {
+          "n": 4,
+          "forced_correct": 4,
+          "accepted": 0,
+          "accepted_correct": 0,
+          "accepted_wrong": 0,
+          "review_required": 4,
+          "coverage": 0.0,
+          "accepted_accuracy": null,
+          "correct_of_all": 0.0,
+          "suggested_label_counts": {
+            "form": 4
+          },
+          "failed_gate_counts": {
+            "mixed": 4
+          }
+        }
+      },
+      "exam_subjects": {
+        "Biology": {
+          "n": 10,
+          "forced_correct": 5,
+          "accepted": 0,
+          "accepted_correct": 0,
+          "accepted_wrong": 0,
+          "review_required": 10,
+          "coverage": 0.0,
+          "accepted_accuracy": null,
+          "correct_of_all": 0.0,
+          "suggested_label_counts": {
+            "exam": 5,
+            "lecture": 4,
+            "prose": 1
+          },
+          "failed_gate_counts": {
+            "confidence": 6,
+            "mixed": 8
+          }
+        },
+        "Chemistry": {
+          "n": 10,
+          "forced_correct": 8,
+          "accepted": 5,
+          "accepted_correct": 4,
+          "accepted_wrong": 1,
+          "review_required": 5,
+          "coverage": 0.5,
+          "accepted_accuracy": 0.8,
+          "correct_of_all": 0.4,
+          "suggested_label_counts": {
+            "exam": 8,
+            "lecture": 1,
+            "table": 1
+          },
+          "failed_gate_counts": {
+            "confidence": 3,
+            "mixed": 3
+          }
+        },
+        "Geography": {
+          "n": 10,
+          "forced_correct": 8,
+          "accepted": 4,
+          "accepted_correct": 3,
+          "accepted_wrong": 1,
+          "review_required": 6,
+          "coverage": 0.4,
+          "accepted_accuracy": 0.75,
+          "correct_of_all": 0.3,
+          "suggested_label_counts": {
+            "exam": 8,
+            "lecture": 1,
+            "table": 1
+          },
+          "failed_gate_counts": {
+            "confidence": 1,
+            "mixed": 6
+          }
+        },
+        "Math": {
+          "n": 10,
+          "forced_correct": 8,
+          "accepted": 5,
+          "accepted_correct": 5,
+          "accepted_wrong": 0,
+          "review_required": 5,
+          "coverage": 0.5,
+          "accepted_accuracy": 1.0,
+          "correct_of_all": 0.5,
+          "suggested_label_counts": {
+            "answer_key": 1,
+            "exam": 8,
+            "lecture": 1
+          },
+          "failed_gate_counts": {
+            "confidence": 5
+          }
+        },
+        "Physics": {
+          "n": 10,
+          "forced_correct": 9,
+          "accepted": 3,
+          "accepted_correct": 3,
+          "accepted_wrong": 0,
+          "review_required": 7,
+          "coverage": 0.3,
+          "accepted_accuracy": 1.0,
+          "correct_of_all": 0.3,
+          "suggested_label_counts": {
+            "exam": 9,
+            "prose": 1
+          },
+          "failed_gate_counts": {
+            "confidence": 5,
+            "mixed": 3
+          }
+        }
+      }
+    },
+    "v4": {
+      "artifact_hashes": {
+        "metadata.json": "f81ccda59129c48c87a0ca69ac9cc736ce4ccda42115f93b861de3b6e7330a32",
+        "weights.npz": "2144b71215910e83708c9d4b42c4dc7d48be8c12adf1b9850a3bd1cfc26349c1"
+      },
+      "thresholds": {
+        "confidence": 0.45,
+        "margin": 0.0,
+        "mixed_max": 0.85,
+        "ood_max": 0.2,
+        "segment_max": 0.75
+      },
+      "strata": {
+        "exam_question_crop": {
+          "n": 50,
+          "forced_correct": 37,
+          "accepted": 17,
+          "accepted_correct": 16,
+          "accepted_wrong": 1,
+          "review_required": 33,
+          "coverage": 0.34,
+          "accepted_accuracy": 0.9411764705882353,
+          "correct_of_all": 0.32,
+          "suggested_label_counts": {
+            "answer_key": 8,
+            "exam": 37,
+            "lecture": 1,
+            "prose": 2,
+            "table": 2
+          },
+          "failed_gate_counts": {
+            "confidence": 21,
+            "mixed": 20,
+            "segment": 3
+          }
+        },
+        "official_blank_form_page": {
+          "n": 4,
+          "forced_correct": 4,
+          "accepted": 0,
+          "accepted_correct": 0,
+          "accepted_wrong": 0,
+          "review_required": 4,
+          "coverage": 0.0,
+          "accepted_accuracy": null,
+          "correct_of_all": 0.0,
+          "suggested_label_counts": {
+            "form": 4
+          },
+          "failed_gate_counts": {
+            "mixed": 4
+          }
+        }
+      },
+      "exam_subjects": {
+        "Biology": {
+          "n": 10,
+          "forced_correct": 5,
+          "accepted": 0,
+          "accepted_correct": 0,
+          "accepted_wrong": 0,
+          "review_required": 10,
+          "coverage": 0.0,
+          "accepted_accuracy": null,
+          "correct_of_all": 0.0,
+          "suggested_label_counts": {
+            "answer_key": 3,
+            "exam": 5,
+            "lecture": 1,
+            "prose": 1
+          },
+          "failed_gate_counts": {
+            "confidence": 6,
+            "mixed": 8
+          }
+        },
+        "Chemistry": {
+          "n": 10,
+          "forced_correct": 8,
+          "accepted": 4,
+          "accepted_correct": 4,
+          "accepted_wrong": 0,
+          "review_required": 6,
+          "coverage": 0.4,
+          "accepted_accuracy": 1.0,
+          "correct_of_all": 0.4,
+          "suggested_label_counts": {
+            "answer_key": 1,
+            "exam": 8,
+            "table": 1
+          },
+          "failed_gate_counts": {
+            "confidence": 4,
+            "mixed": 3,
+            "segment": 1
+          }
+        },
+        "Geography": {
+          "n": 10,
+          "forced_correct": 9,
+          "accepted": 3,
+          "accepted_correct": 3,
+          "accepted_wrong": 0,
+          "review_required": 7,
+          "coverage": 0.3,
+          "accepted_accuracy": 1.0,
+          "correct_of_all": 0.3,
+          "suggested_label_counts": {
+            "exam": 9,
+            "table": 1
+          },
+          "failed_gate_counts": {
+            "confidence": 2,
+            "mixed": 6,
+            "segment": 2
+          }
+        },
+        "Math": {
+          "n": 10,
+          "forced_correct": 8,
+          "accepted": 7,
+          "accepted_correct": 6,
+          "accepted_wrong": 1,
+          "review_required": 3,
+          "coverage": 0.7,
+          "accepted_accuracy": 0.8571428571428571,
+          "correct_of_all": 0.6,
+          "suggested_label_counts": {
+            "answer_key": 2,
+            "exam": 8
+          },
+          "failed_gate_counts": {
+            "confidence": 3
+          }
+        },
+        "Physics": {
+          "n": 10,
+          "forced_correct": 7,
+          "accepted": 3,
+          "accepted_correct": 3,
+          "accepted_wrong": 0,
+          "review_required": 7,
+          "coverage": 0.3,
+          "accepted_accuracy": 1.0,
+          "correct_of_all": 0.3,
+          "suggested_label_counts": {
+            "answer_key": 2,
+            "exam": 7,
+            "prose": 1
+          },
+          "failed_gate_counts": {
+            "confidence": 6,
+            "mixed": 3
+          }
+        }
+      }
+    }
+  },
+  "paired_acceptance_transitions": {
+    "exam_question_crop": {
+      "correct_to_correct": 14,
+      "correct_to_review": 1,
+      "review_to_correct": 2,
+      "review_to_review": 30,
+      "review_to_wrong": 1,
+      "wrong_to_review": 2
+    },
+    "official_blank_form_page": {
+      "review_to_review": 4
+    }
+  }
+}

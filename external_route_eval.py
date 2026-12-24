@@ -7,14 +7,12 @@ or images. The CLI never downloads sources or changes model thresholds.
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
 import tempfile
 import zipfile
 from collections import Counter, defaultdict
-from statistics import mean
 
 SCHEMA = "vietroute-external-pilot-v1"
 MODEL_REVISION = "616db958a20afffeb45186ade4653cd5b9d324a7"
@@ -160,11 +158,28 @@ def verify_model(cache, version):
     with zipfile.ZipFile(z) as archive:
         for file, digest in expected.items():
             member = f"route-{version}-portable/{file}"
+            size_key = "metadata_bytes" if file == "metadata.json" else "weights_bytes"
+            parity = json.loads((ROOT / f"route-{version}-portable/parity.json").read_text())
+            if archive.getinfo(member).file_size != parity[size_key]:
+                raise ValueError(f"Artifact size mismatch: {member}")
             data = archive.read(member)
             if sha(data) != digest:
                 raise ValueError(f"Artifact hash mismatch: {member}")
             (dest / file).write_bytes(data)
     return dest, expected
+
+def failed_gates(p, t):
+    """List each independent reject gate, without changing the threshold."""
+    checks = {"confidence": p["confidence"] < t["confidence"],
+              "margin": p["margin"] < t["margin"],
+              "mixed": p["mixed_probability"] > t["mixed_max"],
+              "ood": p["ood_probability"] > t["ood_max"]}
+    if "segment_max" in t:
+        checks["segment"] = p["segment_disagreement"] > t["segment_max"]
+    failed = [name for name, bad in checks.items() if bad]
+    if bool(failed) == p["accepted"]:
+        raise ValueError("Reject gate diagnosis disagrees with model decision")
+    return failed
 
 def score(rows):
     """Retain all inputs including empty OCR and abstentions."""
@@ -177,7 +192,8 @@ def score(rows):
             "review_required": n-accepted, "coverage": accepted/n,
             "accepted_accuracy": accepted_correct/accepted if accepted else None,
             "correct_of_all": accepted_correct/n,
-            "suggested_label_counts": dict(sorted(Counter(r["suggested_label"] for r in rows).items()))}
+            "suggested_label_counts": dict(sorted(Counter(r["suggested_label"] for r in rows).items())),
+            "failed_gate_counts": dict(sorted(Counter(g for r in rows for g in r.get("failed_gates", [])).items()))}
 
 def evaluate(cache, manifest_path, local_rows_path, output_path):
     from portable_route_v3 import PortableRouterV3
@@ -199,6 +215,7 @@ def evaluate(cache, manifest_path, local_rows_path, output_path):
     result = {"schema": SCHEMA, "manifest_sha256": file_sha(manifest_path),
               "n": len(rows), "exact_train_overlap": overlap_train, "exact_calibration_overlap": overlap_cal,
               "empty_ocr_count": sum(not x["text"].strip() for x in rows), "models": {}}
+    paired = {}
     for version, cls in (("v3", PortableRouterV3), ("v4", PortableRouterV4)):
         dest, hashes = verify_model(cache, version)
         router = cls(dest)
@@ -207,12 +224,23 @@ def evaluate(cache, manifest_path, local_rows_path, output_path):
             p = router.predict(row["text"])
             predictions.append({"label": rec["label"], "stratum": rec["stratum"],
                                 "subject": rec.get("subject"), "suggested_label": p["suggested_label"],
-                                "accepted": p["accepted"]})
+                                "accepted": p["accepted"], "failed_gates": failed_gates(p, router.threshold)})
         strata = {s: score([p for p in predictions if p["stratum"] == s])
                   for s in sorted({p["stratum"] for p in predictions})}
         subjects = {s: score([p for p in predictions if p["subject"] == s]) for s in DOMAINS}
+        paired[version] = predictions
         result["models"][version] = {"artifact_hashes": hashes, "thresholds": router.threshold,
                                      "strata": strata, "exam_subjects": subjects}
+    def outcome(p):
+        if not p["accepted"]:
+            return "review"
+        return "correct" if p["suggested_label"] == p["label"] else "wrong"
+    result["paired_acceptance_transitions"] = {}
+    for stratum in ("exam_question_crop", "official_blank_form_page"):
+        result["paired_acceptance_transitions"][stratum] = dict(sorted(Counter(
+            outcome(a) + "_to_" + outcome(b) for a, b in zip(paired["v3"], paired["v4"])
+            if a["stratum"] == stratum
+        ).items()))
     json_dump(output_path, result)
 
 if __name__ == "__main__":

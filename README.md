@@ -94,3 +94,7 @@ The CPU model is still research-only: clean abstention coverage and unrelated OO
 ## V4: independent segment consistency and answer-key contrasts
 
 The [V4 report](ROUTE-V4-EXPERIMENT.md) compares V3 and V4 on another independently authored frozen synthetic set of 1,999 known, 320 mixed and 296 unrelated OOD documents. V4 is a conservative review-assist option: mixed rejection 86.88% → 97.50%, unrelated OOD rejection 79.73% → 98.99%, stress macro-F1 95.27% → 98.38%. Clean accepted-and-correct / all fell 95.20% → 91.65%, so V3 remains the higher-coverage option. V4 accepted accuracy was 100% on this finite synthetic clean set, not a guarantee on real documents. The full per-class report preserves remaining tradeoffs. The versioned portable research artifacts are hosted on [Hugging Face](https://huggingface.co/hzjanuary/VietRoute-Doc-Lexical); the original V3 root files remain available.
+
+## External image-to-text routing pilot
+
+[External pilot](EXTERNAL-PILOT.md) measures the released V3 and V4 artifacts unchanged on 50 independently published real Vietnamese exam **question crops** and 4 government-issued **blank-form pages** using Tesseract OCR. V4 accepted 17/50 exam crops (16 correct, one wrong), compared with V3's 17/50 (15 correct, two wrong). Both suggested the right label for all four forms but abstained on every form; the mixed gate is a concrete next research target. This is not a full-exam-page benchmark, not a new trained model, and not production validation. Only source hashes, manifest and aggregate evidence are published.
