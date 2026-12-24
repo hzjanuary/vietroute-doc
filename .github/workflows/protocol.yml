@@ -21,3 +21,6 @@ jobs:
       - run: python -m py_compile route_v3_corpus.py route_v3_lockbox.py route_v3_eval.py export_route_v3.py portable_route_v3.py
       - run: sha256sum -c route-v4-freeze.sha256
       - run: python -m py_compile route_v4_corpus.py route_v4_lockbox.py route_v4_eval.py export_route_v4.py portable_route_v4.py
+
+      - run: sha256sum -c external-pilot-freeze.sha256
+      - run: python -m unittest -v test_external_route_eval
