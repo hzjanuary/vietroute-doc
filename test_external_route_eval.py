@@ -1,11 +1,13 @@
 import json
 from pathlib import Path
 import unittest
+import tempfile
 from collections import Counter
 
 from external_route_eval import (
     DOMAINS, FORMS, MODEL_REVISION, PER_DOMAIN, SCHEMA,
     failed_gates, file_sha, score, select_exam_rows, sha, verify_inputs,
+    evaluate, verify_frozen_manifest, verify_prepared_manifest, FROZEN_MANIFEST,
 )
 
 ROOT = Path(__file__).resolve().parent
@@ -40,6 +42,39 @@ class ExternalPilotTests(unittest.TestCase):
         records[1]["source_group"] = records[0]["source_group"]
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             verify_inputs(manifest, values)
+
+    def test_prepared_metadata_may_vary_but_frozen_input_cannot(self):
+        frozen = verify_frozen_manifest(FROZEN_MANIFEST)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "manifest.json"
+            frozen["preparation"]["pyarrow"] = "new-patched-version"
+            path.write_text(json.dumps(frozen))
+            verify_prepared_manifest(path)
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                verify_frozen_manifest(path)
+            # Relabeling input while keeping all row text hashes aligned
+            # used to bypass the row-only validator.
+            frozen["records"][0]["label"] = "form"
+            path.write_text(json.dumps(frozen))
+            with self.assertRaisesRegex(ValueError, "records differs"):
+                verify_prepared_manifest(path)
+            # The evaluation must fail before opening rows or loading models.
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                evaluate(d, path, Path(d) / "absent.json", Path(d) / "out.json")
+
+    def test_prepared_comparison_checks_source_and_ocr_settings(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "manifest.json"
+            for section, key, value in [
+                ("vmmu", "sha256", "unverified"),
+                ("preparation", "psm", 3),
+                ("preparation", "language_pack_sha256", "changed"),
+            ]:
+                frozen = verify_frozen_manifest(FROZEN_MANIFEST)
+                frozen[section][key] = value
+                path.write_text(json.dumps(frozen))
+                with self.assertRaisesRegex(ValueError, "differ"):
+                    verify_prepared_manifest(path)
 
     def test_scores_include_abstention_and_undefined_accuracy(self):
         p = {"label": "form", "suggested_label": "form", "accepted": False,

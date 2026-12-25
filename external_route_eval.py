@@ -33,6 +33,8 @@ FORMS = (
      "https://cdn.haiphong.gov.vn/gov-hpg/6795/tintuc/2025/12/quy-trinh639011496041872987.pdf"),
 )
 ROOT = Path(__file__).resolve().parent
+FROZEN_MANIFEST = ROOT / "results/external-pilot/manifest.json"
+FREEZE_FILE = ROOT / "external-pilot-freeze.sha256"
 LEGAL_REFERENCE = "https://www.wipo.int/wipolex/en/text/449011"
 
 def sha(data):
@@ -134,6 +136,42 @@ def prepare(cache, manifest_path, local_rows_path):
     json_dump(local_rows_path, model_input)
     json_dump(manifest_path, manifest)
 
+def verify_frozen_manifest(manifest_path):
+    """Reject a changed lockbox before loading either model.
+
+    The checked-in freeze digest is the replication authority, not hashes
+    supplied alongside independently edited input rows.
+    """
+    entries = FREEZE_FILE.read_text(encoding="utf-8").splitlines()
+    expected_path = FROZEN_MANIFEST.relative_to(ROOT).as_posix()
+    if len(entries) != 1:
+        raise ValueError("Invalid external pilot freeze file")
+    digest, sep, name = entries[0].partition("  ")
+    if not sep or name != expected_path or not re.fullmatch(r"[a-f0-9]{64}", digest):
+        raise ValueError("Invalid external pilot freeze entry")
+    if file_sha(manifest_path) != digest:
+        raise ValueError("Manifest does not match the frozen external pilot")
+    return json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+
+
+def verify_prepared_manifest(manifest_path):
+    """Compare all evidence; allow only differing recorded tool versions."""
+    frozen = verify_frozen_manifest(FROZEN_MANIFEST)
+    prepared = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+    if prepared.keys() != frozen.keys():
+        raise ValueError("Prepared manifest schema differs from frozen pilot")
+    for key in frozen:
+        if key == "preparation":
+            # These version labels can differ provided every source and
+            # output hash is identical. Do not ignore OCR settings or hashes.
+            versions = {"pyarrow", "ocr"}
+            a, b = prepared[key], frozen[key]
+            if a.keys() != b.keys() or any(a[k] != b[k] for k in b.keys() - versions):
+                raise ValueError("Prepared manifest settings differ from frozen pilot")
+        elif prepared[key] != frozen[key]:
+            raise ValueError(f"Prepared manifest {key} differs from frozen pilot")
+
+
 def verify_inputs(manifest, rows):
     if manifest.get("schema") != SCHEMA or manifest.get("model_revision") != MODEL_REVISION:
         raise ValueError("Unsupported evaluation protocol or model revision")
@@ -196,11 +234,11 @@ def score(rows):
             "failed_gate_counts": dict(sorted(Counter(g for r in rows for g in r.get("failed_gates", [])).items()))}
 
 def evaluate(cache, manifest_path, local_rows_path, output_path):
-    from portable_route_v3 import PortableRouterV3
-    from portable_route_v4 import PortableRouterV4
-    manifest = json.loads(Path(manifest_path).read_text())
+    manifest = verify_frozen_manifest(manifest_path)
     rows = json.loads(Path(local_rows_path).read_text())
     verify_inputs(manifest, rows)
+    from portable_route_v3 import PortableRouterV3
+    from portable_route_v4 import PortableRouterV4
     # Exact duplicate check against generated training and calibration source strings.
     from route_v3_eval import data
     from route_v4_eval import new_data
@@ -245,15 +283,22 @@ def evaluate(cache, manifest_path, local_rows_path, output_path):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode", choices=["prepare", "evaluate"])
-    p.add_argument("--cache", required=True, type=Path)
+    p.add_argument("mode", choices=["prepare", "verify-prepared", "evaluate"])
+    p.add_argument("--cache", type=Path)
     p.add_argument("--manifest", required=True, type=Path)
-    p.add_argument("--local-rows", required=True, type=Path)
+    p.add_argument("--local-rows", type=Path)
     p.add_argument("--output", type=Path)
     a = p.parse_args()
-    if a.mode == "prepare":
+    if a.mode == "verify-prepared":
+        verify_prepared_manifest(a.manifest)
+        print("Prepared evidence matches the frozen external pilot")
+    elif a.mode == "prepare":
+        if a.cache is None or a.local_rows is None:
+            p.error("--cache and --local-rows are required in prepare mode")
         prepare(a.cache, a.manifest, a.local_rows)
     else:
+        if a.cache is None or a.local_rows is None:
+            p.error("--cache and --local-rows are required in evaluate mode")
         if a.output is None:
             p.error("--output is required in evaluate mode")
         evaluate(a.cache, a.manifest, a.local_rows, a.output)

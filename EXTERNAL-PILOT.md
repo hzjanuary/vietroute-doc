@@ -59,9 +59,10 @@ export OMP_THREAD_LIMIT=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python external_route_eval.py prepare --cache "$CACHE" --manifest "$CACHE/manifest.json" --local-rows "$CACHE/rows.json"
 ```
 
-Compare the regenerated manifest against the [frozen manifest](results/external-pilot/manifest.json). Reject the rerun as a replication if URLs have changed bytes or the sample IDs, image hashes or OCR hashes differ; do not silently replace the lockbox. If only preparation tool metadata differs and all records/hashes match, evaluate against the committed original manifest:
+Run the machine-checkable comparison against the [frozen manifest](results/external-pilot/manifest.json). It verifies source metadata, OCR settings, sample labels, IDs, order and hashes. Only the recorded PyArrow and Tesseract version strings may differ, and then only if all evidence matches. The evaluate command independently requires the exact committed manifest digest and verifies every local OCR row before model loading. An edited manifest is not a replication even if its own transcript hashes match. Do not silently replace the lockbox:
 
 ```sh
+python external_route_eval.py verify-prepared --manifest "$CACHE/manifest.json"
 python external_route_eval.py evaluate --cache "$CACHE" --manifest results/external-pilot/manifest.json --local-rows "$CACHE/rows.json" --output "$CACHE/metrics.json"
 diff -u results/external-pilot/metrics.json "$CACHE/metrics.json"
 ```
