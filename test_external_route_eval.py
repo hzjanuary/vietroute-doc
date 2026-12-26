@@ -2,12 +2,15 @@ import json
 from pathlib import Path
 import unittest
 import tempfile
+import sys
+from unittest.mock import patch
 from collections import Counter
 
 from external_route_eval import (
     DOMAINS, FORMS, MODEL_REVISION, PER_DOMAIN, SCHEMA,
     failed_gates, file_sha, score, select_exam_rows, sha, verify_inputs,
-    evaluate, verify_frozen_manifest, verify_prepared_manifest, FROZEN_MANIFEST,
+    evaluate, prepare, verify_frozen_manifest, verify_prepared_manifest,
+    verify_source_files, FROZEN_MANIFEST,
 )
 
 ROOT = Path(__file__).resolve().parent
@@ -75,6 +78,55 @@ class ExternalPilotTests(unittest.TestCase):
                 path.write_text(json.dumps(frozen))
                 with self.assertRaisesRegex(ValueError, "differ"):
                     verify_prepared_manifest(path)
+
+    def test_source_preflight_checks_all_frozen_inputs(self):
+        frozen = verify_frozen_manifest(FROZEN_MANIFEST)
+        records = {r["sample_id"]: r for r in frozen["records"]}
+        hashes = {
+            "vmmu.parquet": frozen["vmmu"]["sha256"],
+            "vie.traineddata": frozen["preparation"]["language_pack_sha256"],
+            **{filename: records[f"official-{family}"]["source_pdf_sha256"]
+               for family, filename, *_ in FORMS},
+        }
+        expected_files = set(hashes)
+        original_file_sha = file_sha
+        cache = ROOT / "unused-cache"
+        def fake_file_sha(path):
+            path = Path(path)
+            if path == FROZEN_MANIFEST:
+                return original_file_sha(path)
+            self.assertEqual(path.parent, cache)
+            return hashes[path.name]
+        with patch("external_route_eval.file_sha", side_effect=fake_file_sha) as checked:
+            verify_source_files(cache)
+            self.assertEqual({Path(c.args[0]).name for c in checked.call_args_list
+                              if Path(c.args[0]).parent == cache}, expected_files)
+        for filename in expected_files:
+            with self.subTest(filename=filename):
+                original = hashes[filename]
+                hashes[filename] = "0" * 64
+                try:
+                    with patch("external_route_eval.file_sha", side_effect=fake_file_sha):
+                        with self.assertRaisesRegex(ValueError, f"hash mismatch: {filename}"):
+                            verify_source_files(cache)
+                finally:
+                    hashes[filename] = original
+
+    def test_prepare_rejects_missing_or_changed_source_before_parser_import(self):
+        with tempfile.TemporaryDirectory() as d:
+            cache = Path(d)
+            manifest = cache / "manifest.json"
+            rows = cache / "rows.json"
+            # CI does not need PyArrow or Tesseract to exercise this path.
+            # Even if PyArrow is installed, forbid an import before preflight.
+            with patch.dict(sys.modules, {"pyarrow": None}):
+                with self.assertRaisesRegex(ValueError, "unreadable.*vmmu.parquet"):
+                    prepare(cache, manifest, rows)
+                (cache / "vmmu.parquet").write_bytes(b"not the frozen source")
+                with self.assertRaisesRegex(ValueError, "hash mismatch: vmmu.parquet"):
+                    prepare(cache, manifest, rows)
+            self.assertFalse(manifest.exists())
+            self.assertFalse(rows.exists())
 
     def test_scores_include_abstention_and_undefined_accuracy(self):
         p = {"label": "form", "suggested_label": "form", "accepted": False,

@@ -83,7 +83,27 @@ def ocr(image_path, lang_dir):
     return exe("tesseract", str(image_path), "stdout", "--tessdata-dir",
                str(lang_dir), "-l", "vie", "--psm", "6").decode("utf-8")
 
+def verify_source_files(cache):
+    """Check the frozen input bytes before parsing or invoking OCR tools."""
+    frozen = verify_frozen_manifest(FROZEN_MANIFEST)
+    records = {record["sample_id"]: record for record in frozen["records"]}
+    expected = {
+        "vmmu.parquet": frozen["vmmu"]["sha256"],
+        "vie.traineddata": frozen["preparation"]["language_pack_sha256"],
+    }
+    for family, filename, *_ in FORMS:
+        expected[filename] = records[f"official-{family}"]["source_pdf_sha256"]
+    for filename, digest in expected.items():
+        try:
+            actual = file_sha(Path(cache) / filename)
+        except OSError as exc:
+            raise ValueError(f"Missing or unreadable frozen source: {filename}") from exc
+        if actual != digest:
+            raise ValueError(f"Frozen source hash mismatch: {filename}")
+
+
 def prepare(cache, manifest_path, local_rows_path):
+    verify_source_files(cache)
     import pyarrow
     import pyarrow.parquet as pq
     cache = Path(cache)

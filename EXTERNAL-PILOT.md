@@ -59,6 +59,8 @@ export OMP_THREAD_LIMIT=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python external_route_eval.py prepare --cache "$CACHE" --manifest "$CACHE/manifest.json" --local-rows "$CACHE/rows.json"
 ```
 
+Preparation now checks the exact cached Parquet, Vietnamese language pack and four source PDF hashes against the committed freeze **before** parsing or invoking OCR. A missing or changed input fails immediately; this preflight is an integrity check, not a sandbox or a new license grant.
+
 Run the machine-checkable comparison against the [frozen manifest](results/external-pilot/manifest.json). It verifies source metadata, OCR settings, sample labels, IDs, order and hashes. Only the recorded PyArrow and Tesseract version strings may differ, and then only if all evidence matches. The evaluate command independently requires the exact committed manifest digest and verifies every local OCR row before model loading. An edited manifest is not a replication even if its own transcript hashes match. Do not silently replace the lockbox:
 
 ```sh
