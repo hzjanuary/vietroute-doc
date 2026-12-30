@@ -128,6 +128,26 @@ class ExternalPilotTests(unittest.TestCase):
             self.assertFalse(manifest.exists())
             self.assertFalse(rows.exists())
 
+    def test_raw_paths_and_symlink_targets_must_stay_outside_repository(self):
+        with tempfile.TemporaryDirectory() as d:
+            outside = Path(d)
+            inside = ROOT / "unused-raw-rows.json"
+            link = outside / "redirect.json"
+            link.symlink_to(inside)
+            for target in (inside, link):
+                with self.subTest(target=target), patch("external_route_eval.verify_source_files") as preflight:
+                    with self.assertRaisesRegex(ValueError, "raw OCR rows outside"):
+                        prepare(outside, outside / "manifest.json", target)
+                    preflight.assert_not_called()
+                with self.assertRaisesRegex(ValueError, "raw OCR rows outside"):
+                    evaluate(outside, FROZEN_MANIFEST, target, outside / "scores.json")
+            with self.assertRaisesRegex(ValueError, "source cache outside"):
+                prepare(ROOT, outside / "manifest.json", outside / "rows.json")
+            with self.assertRaisesRegex(ValueError, "replication output outside"):
+                evaluate(outside, FROZEN_MANIFEST, outside / "rows.json",
+                         ROOT / "results/external-pilot/metrics.json")
+            self.assertFalse(inside.exists())
+
     def test_scores_include_abstention_and_undefined_accuracy(self):
         p = {"label": "form", "suggested_label": "form", "accepted": False,
              "failed_gates": ["mixed"]}
