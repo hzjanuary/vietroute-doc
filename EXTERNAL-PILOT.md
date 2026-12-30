@@ -69,7 +69,7 @@ python external_route_eval.py evaluate --cache "$CACHE" --manifest results/exter
 diff -u results/external-pilot/metrics.json "$CACHE/metrics.json"
 ```
 
-Raw OCR rows stay outside Git; the script never downloads data, modifies a model, or publishes a checkpoint.
+Raw OCR rows and the source cache must stay outside the repository, including when a path resolves through a symlink. Evaluation output must also stay outside the repository to avoid overwriting committed evidence. The script rejects these paths before source parsing or model loading; it never downloads data, modifies a model, or publishes a checkpoint.
 
 ## Next research decision
 
