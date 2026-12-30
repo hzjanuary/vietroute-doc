@@ -102,7 +102,17 @@ def verify_source_files(cache):
             raise ValueError(f"Frozen source hash mismatch: {filename}")
 
 
+def external_path(path, purpose):
+    """Resolve symlinks before allowing local-only source or OCR access."""
+    resolved = Path(path).resolve()
+    if resolved == ROOT or ROOT in resolved.parents:
+        raise ValueError(f"Keep {purpose} outside the repository")
+    return resolved
+
+
 def prepare(cache, manifest_path, local_rows_path):
+    cache = external_path(cache, "source cache")
+    local_rows_path = external_path(local_rows_path, "raw OCR rows")
     verify_source_files(cache)
     import pyarrow
     import pyarrow.parquet as pq
@@ -255,7 +265,10 @@ def score(rows):
 
 def evaluate(cache, manifest_path, local_rows_path, output_path):
     manifest = verify_frozen_manifest(manifest_path)
-    rows = json.loads(Path(local_rows_path).read_text())
+    cache = external_path(cache, "source cache")
+    local_rows_path = external_path(local_rows_path, "raw OCR rows")
+    output_path = external_path(output_path, "replication output")
+    rows = json.loads(local_rows_path.read_text())
     verify_inputs(manifest, rows)
     from portable_route_v3 import PortableRouterV3
     from portable_route_v4 import PortableRouterV4
